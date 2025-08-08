@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    expose:
+      - "8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://priceradar:priceradar@db:5432/priceradar
+      - SECRET_KEY=your-super-secret-key-change-in-production
+      - DEBUG=false
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+    restart: unless-stopped
+    networks:
+      - priceradar-network
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=priceradar
+      - POSTGRES_USER=priceradar
+      - POSTGRES_PASSWORD=priceradar
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - priceradar-network
+
+volumes:
+  postgres_data:
+
+networks:
+  priceradar-network:
+    driver: bridge
